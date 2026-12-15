@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>二叉树遍历 · 演示与恢复</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f6f9fc 0%, #e9f0f5 100%);
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1300px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(8px);
+            border-radius: 42px;
+            padding: 28px 32px 32px;
+            box-shadow: 0 25px 45px -10px rgba(0, 20, 40, 0.3), inset 0 1px 3px #ffffffcc;
+            border: 1px solid #ffffff80;
+        }
+
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        h1 {
+            margin: 0;
+            font-weight: 600;
+            font-size: 2.1rem;
+            color: #1e3c5c;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        h1 small {
+            font-size: 0.9rem;
+            font-weight: 400;
+            color: #4e6b8a;
+            background: #d9e6f2;
+            padding: 5px 16px;
+            border-radius: 40px;
+        }
+
+        .tab-bar {
+            display: flex;
+            gap: 8px;
+            background: #e4edf6;
+            padding: 6px;
+            border-radius: 48px;
+            box-shadow: inset 0 2px 6px #b0c4d860;
+        }
+
+        .tab-btn {
+            border: none;
+            background: transparent;
+            padding: 10px 26px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.98rem;
+            color: #2e4b6c;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            letter-spacing: 0.2px;
+        }
+
+        .tab-btn.active {
+            background: #1e3c5c;
+            color: white;
+            box-shadow: 0 6px 14px -4px #1e3c5c90;
+        }
+
+        .tab-btn:not(.active):hover {
+            background: #d2e0ef;
+            color: #102b44;
+        }
+
+        .tab-pane {
+            display: none;
+        }
+
+        .tab-pane.active {
+            display: block;
+        }
+
+        .panels {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .panel {
+            background: #ffffffd9;
+            backdrop-filter: blur(4px);
+            border-radius: 28px;
+            padding: 22px 26px;
+            box-shadow: 0 6px 18px rgba(0, 30, 60, 0.08), inset 0 0 0 1px #ffffff;
+            transition: box-shadow 0.2s;
+        }
+
+        .panel:hover {
+            box-shadow: 0 12px 26px rgba(0, 40, 70, 0.12), inset 0 0 0 1px #ffffff;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .panel-header h2 {
+            margin: 0;
+            font-weight: 600;
+            font-size: 1.5rem;
+            color: #1b3b5a;
+            letter-spacing: -0.3px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .panel-header h2 span {
+            background: #1b3b5a;
+            color: white;
+            font-size: 0.9rem;
+            width: 28px;
+            height: 28px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 30px;
+            font-weight: 500;
+        }
+
+        .control-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-group {
+            display: flex;
+            border-radius: 48px;
+            background: #eef4fa;
+            padding: 4px;
+            box-shadow: inset 0 1px 4px #00000008;
+        }
+
+        .btn-group button {
+            border: none;
+            background: transparent;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-weight: 500;
+            font-size: 0.95rem;
+            color: #2e4b6c;
+            cursor: pointer;
+            transition: all 0.15s;
+            letter-spacing: 0.2px;
+        }
+
+        .btn-group button.active {
+            background: #1e3c5c;
+            color: white;
+            box-shadow: 0 4px 8px #1e3c5c40;
+        }
+
+        .btn-group button:not(.active):hover {
+            background: #d9e3ef;
+            color: #102b44;
+        }
+
+        .action-btn {
+            background: #ffffff;
+            border: 1px solid #b8cee4;
+            border-radius: 40px;
+            padding: 8px 18px;
+            font-weight: 500;
+            color: #1e3c5c;
+            cursor: pointer;
+            transition: 0.15s;
+            font-size: 0.95rem;
+            box-shadow: 0 2px 6px #00000008;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .action-btn:hover {
+            background: #f0f7ff;
+            border-color: #7f9fbe;
+            box-shadow: 0 4px 10px #1e3c5c20;
+        }
+
+        .action-btn:active {
+            transform: translateY(1px);
+        }
+
+        .action-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .step-controls {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-left: 4px;
+        }
+
+        .canvas-wrapper {
+            background: #f3f9ff;
+            border-radius: 24px;
+            padding: 16px 8px 8px;
+            box-shadow: inset 0 0 0 1px #ffffff, inset 0 2px 12px #cddbe9;
+            margin: 10px 0 5px;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            background: transparent;
+            border-radius: 20px;
+            cursor: default;
+        }
+
+        .step-indicator {
+            font-size: 0.95rem;
+            color: #4a6582;
+            background: #e3edf8;
+            padding: 10px 20px;
+            border-radius: 40px;
+            display: inline-block;
+            font-weight: 500;
+            margin-top: 12px;
+            box-shadow: inset 0 1px 3px #b7c8da;
+            border: 1px solid #ffffff90;
+        }
+
+        .flex-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .badge {
+            background: #d4e2f0;
+            border-radius: 20px;
+            padding: 2px 12px;
+            font-size: 0.85rem;
+            color: #1e3c5c;
+            font-weight: 500;
+            margin-left: 6px;
+        }
+
+        .input-area {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .input-area label {
+            font-weight: 500;
+            color: #1e3c5c;
+            font-size: 0.95rem;
+        }
+
+        .input-area input {
+            flex: 2 1 220px;
+            padding: 12px 18px;
+            border-radius: 40px;
+            border: 1px solid #b8cee4;
+            background: #ffffffd9;
+            font-size: 1rem;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            letter-spacing: 0.3px;
+            outline: none;
+            transition: 0.2s;
+            color: #0e2c44;
+            box-shadow: inset 0 1px 5px #c0d2e4;
+        }
+
+        .input-area input:focus {
+            border-color: #6f8fb0;
+            box-shadow: 0 0 0 3px #abc1d8, inset 0 1px 5px #c0d2e4;
+        }
+
+        .input-area button {
+            background: #1e3c5c;
+            border: none;
+            border-radius: 40px;
+            padding: 12px 26px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            font-size: 0.95rem;
+            box-shadow: 0 8px 14px -6px #1e3c5c80;
+            transition: 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .input-area button:hover {
+            background: #254f72;
+            box-shadow: 0 10px 18px -6px #1e3c5c90;
+        }
+
+        .input-area button:active {
+            transform: translateY(1px);
+        }
+
+        .btn-secondary {
+            background: #ffffff;
+            color: #1e3c5c;
+            border: 1px solid #b8cee4;
+            box-shadow: 0 4px 10px #00000010;
+        }
+
+        .btn-secondary:hover {
+            background: #eef6ff;
+        }
+
+        .result-area {
+            margin-top: 14px;
+            background: #eaf3ec;
+            border-radius: 20px;
+            padding: 14px 22px;
+            border-left: 6px solid #2e7d5e;
+            box-shadow: 0 3px 10px #b0d0c030;
+            transition: opacity 0.4s, transform 0.3s;
+            opacity: 0;
+            transform: translateY(-6px);
+            max-height: 0;
+            padding-top: 0;
+            padding-bottom: 0;
+            overflow: hidden;
+            border-left-width: 0;
+            margin-top: 0;
+        }
+
+        .result-area.visible {
+            opacity: 1;
+            transform: translateY(0);
+            max-height: 600px;
+            padding-top: 14px;
+            padding-bottom: 14px;
+            margin-top: 14px;
+            border-left-width: 6px;
+        }
+
+        .result-label {
+            font-size: 0.85rem;
+            color: #2e7d5e;
+            font-weight: 600;
+            margin-bottom: 6px;
+            letter-spacing: 0.3px;
+        }
+
+        .result-sequence {
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 1.05rem;
+            color: #123753;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            word-break: break-all;
+            line-height: 1.7;
+        }
+
+        .result-sequence .step-line {
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .definition-grid {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 6px;
+        }
+
+        .def-card {
+            flex: 1 1 200px;
+            background: #f0f7ff;
+            border-radius: 22px;
+            padding: 18px 18px;
+            border-left: 6px solid #1e3c5c;
+            box-shadow: 0 3px 10px #b0c8dd30;
+        }
+
+        .def-card h3 {
+            margin: 0 0 8px 0;
+            font-weight: 600;
+            color: #123753;
+            font-size: 1.2rem;
+        }
+
+        .def-card p {
+            margin: 0;
+            color: #2b4b6c;
+            line-height: 1.5;
+            font-size: 0.95rem;
+        }
+
+        /* 新增代码块样式 */
+        .code-grid {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+
+        .code-card {
+            flex: 1 1 260px;
+            background: #1e2f3f;
+            border-radius: 18px;
+            padding: 14px 16px;
+            box-shadow: 0 6px 16px #0a1a2840;
+            color: #e6f0fa;
+        }
+
+        .code-card-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #9ec7f0;
+            margin-bottom: 8px;
+            letter-spacing: 0.3px;
+        }
+
+        .code-card pre {
+            margin: 0;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 0.85rem;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-break: break-word;
+            color: #d6e6f7;
+        }
+
+        .code-card pre .kw {
+            color: #f6a96b;
+        }
+
+        .code-card pre .fn {
+            color: #8fd3ff;
+        }
+
+        .steps-list {
+            margin: 6px 0 0;
+            padding-left: 22px;
+            color: #1f3e5c;
+            font-size: 0.95rem;
+        }
+
+        .steps-list li {
+            margin-bottom: 6px;
+        }
+
+        .error-msg {
+            color: #b33a3a;
+            background: #fef0f0;
+            border-left: 6px solid #c44;
+            border-radius: 20px;
+            padding: 12px 20px;
+            margin-top: 12px;
+            font-size: 0.95rem;
+            display: none;
+        }
+
+        .error-msg.visible {
+            display: block;
+        }
+
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .form-row label {
+            font-weight: 500;
+            color: #1e3c5c;
+            font-size: 0.95rem;
+            min-width: 110px;
+        }
+
+        .form-row input {
+            flex: 2 1 220px;
+            padding: 12px 18px;
+            border-radius: 40px;
+            border: 1px solid #b8cee4;
+            background: #ffffffd9;
+            font-size: 1rem;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            letter-spacing: 0.3px;
+            outline: none;
+            transition: 0.2s;
+            color: #0e2c44;
+            box-shadow: inset 0 1px 5px #c0d2e4;
+        }
+
+        .form-row input:focus {
+            border-color: #6f8fb0;
+            box-shadow: 0 0 0 3px #abc1d8, inset 0 1px 5px #c0d2e4;
+        }
+
+        .tip-box {
+            background: #fff8e7;
+            border-left: 6px solid #e6a23c;
+            border-radius: 16px;
+            padding: 10px 16px;
+            font-size: 0.9rem;
+            color: #7a5a1e;
+            margin-bottom: 14px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="top-bar">
+        <h1>
+            🌳 二叉树遍历
+            <small>演示 · 恢复</small>
+        </h1>
+        <div class="tab-bar">
+            <button class="tab-btn active" data-tab="tab-traversal">🎬 遍历演示</button>
+            <button class="tab-btn" data-tab="tab-recover">🔨 恢复树</button>
+        </div>
+    </div>
+
+    <!-- ==================== Tab 1: 遍历演示 ==================== -->
+    <div id="tab-traversal" class="tab-pane active">
+        <div class="panels">
+            <div class="panel">
+                <div class="panel-header">
+                    <h2><span>1</span> 遍历定义 & 执行代码</h2>
+                </div>
+                <div class="definition-grid">
+                    <div class="def-card">
+                        <h3>📌 前序遍历 (Preorder)</h3>
+                        <p><strong>根 → 左 → 右</strong><br>先访问根节点，然后递归遍历左子树，最后遍历右子树。</p>
+                    </div>
+                    <div class="def-card">
+                        <h3>📌 中序遍历 (Inorder)</h3>
+                        <p><strong>左 → 根 → 右</strong><br>先递归遍历左子树，然后访问根节点，最后遍历右子树。</p>
+                    </div>
+                    <div class="def-card">
+                        <h3>📌 后序遍历 (Postorder)</h3>
+                        <p><strong>左 → 右 → 根</strong><br>先递归遍历左子树，再遍历右子树，最后访问根节点。</p>
+                    </div>
+                </div>
+                <div style="margin-top: 18px; background: #e9f2fb; border-radius: 20px; padding: 14px 20px;">
+                    <p style="margin: 0 0 8px 0; font-weight: 600; color: #123753;">💻 遍历执行代码（递归）</p>
+                    <div class="code-grid">
+                        <div class="code-card">
+                            <div class="code-card-title">前序遍历 Preorder</div>
+                            <pre><span class="kw">function</span> <span class="fn">preorder</span>(root) {
+  <span class="kw">if</span> (!root) <span class="kw">return</span>;
+  visit(root);          <span style="color:#7fa8c9">// 根</span>
+  preorder(root.left);  <span style="color:#7fa8c9">// 左</span>
+  preorder(root.right); <span style="color:#7fa8c9">// 右</span>
+}</pre>
+                        </div>
+                        <div class="code-card">
+                            <div class="code-card-title">中序遍历 Inorder</div>
+                            <pre><span class="kw">function</span> <span class="fn">inorder</span>(root) {
+  <span class="kw">if</span> (!root) <span class="kw">return</span>;
+  inorder(root.left);   <span style="color:#7fa8c9">// 左</span>
+  visit(root);          <span style="color:#7fa8c9">// 根</span>
+  inorder(root.right);  <span style="color:#7fa8c9">// 右</span>
+}</pre>
+                        </div>
+                        <div class="code-card">
+                            <div class="code-card-title">后序遍历 Postorder</div>
+                            <pre><span class="kw">function</span> <span class="fn">postorder</span>(root) {
+  <span class="kw">if</span> (!root) <span class="kw">return</span>;
+  postorder(root.left);  <span style="color:#7fa8c9">// 左</span>
+  postorder(root.right); <span style="color:#7fa8c9">// 右</span>
+  visit(root);           <span style="color:#7fa8c9">// 根</span>
+}</pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <h2><span>2</span> 示例动画演示</h2>
+                    <div class="control-group">
+                        <div class="btn-group" id="exampleOrderGroup">
+                            <button data-order="pre" class="active">前序</button>
+                            <button data-order="in">中序</button>
+                            <button data-order="post">后序</button>
+                        </div>
+                        <button class="action-btn" id="playExampleBtn">▶ 播放示例</button>
+                        <div class="step-controls">
+                            <button class="action-btn" id="prevExampleBtn">⏮ 上一步</button>
+                            <button class="action-btn" id="nextExampleBtn">下一步 ⏭</button>
+                        </div>
+                        <button class="action-btn" id="resetExampleBtn">⟲ 重置</button>
+                    </div>
+                </div>
+                <div class="canvas-wrapper">
+                    <canvas id="exampleCanvas" width="800" height="360"></canvas>
+                </div>
+                <div class="flex-row">
+                    <div class="step-indicator" id="exampleStepText">点击「播放示例」或使用「下一步」逐步查看</div>
+                    <span class="badge">示例树: 1 → 2,3 ; 2 → 4,5 ; 3 → 6,7</span>
+                </div>
+                <div class="result-area" id="exampleResultArea">
+                    <div class="result-label">📋 遍历结果</div>
+                    <div class="result-sequence" id="exampleResultSeq"></div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <h2><span>3</span> 自定义输入遍历</h2>
+                    <div class="control-group">
+                        <div class="btn-group" id="inputOrderGroup">
+                            <button data-order="pre" class="active">前序</button>
+                            <button data-order="in">中序</button>
+                            <button data-order="post">后序</button>
+                        </div>
+                        <div class="step-controls">
+                            <button class="action-btn" id="prevInputBtn">⏮ 上一步</button>
+                            <button class="action-btn" id="nextInputBtn">下一步 ⏭</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="input-area">
+                    <label for="treeInput">🌲 输入二叉树 (层序，空节点用 # 表示):</label>
+                    <input type="text" id="treeInput" value="1,2,3,4,5,6,7" placeholder="例如: 1,2,3,#,4,5">
+                    <button id="buildTreeBtn">构建并播放</button>
+                    <button id="resetInputBtn" class="btn-secondary action-btn">⟲ 重置</button>
+                </div>
+                <div class="canvas-wrapper">
+                    <canvas id="inputCanvas" width="800" height="360"></canvas>
+                </div>
+                <div class="flex-row">
+                    <div class="step-indicator" id="inputStepText">输入层序序列，点击「构建并播放」或使用「下一步」</div>
+                    <span class="badge">空节点用 # , 逗号分隔</span>
+                </div>
+                <div class="result-area" id="inputResultArea">
+                    <div class="result-label">📋 遍历结果</div>
+                    <div class="result-sequence" id="inputResultSeq"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== Tab 2: 恢复树 ==================== -->
+    <div id="tab-recover" class="tab-pane">
+        <div class="panels">
+            <div class="panel">
+                <div class="panel-header">
+                    <h2><span>1</span> 恢复原理</h2>
+                </div>
+                <div class="definition-grid">
+                    <div class="def-card">
+                        <h3>🔹 前序 + 中序</h3>
+                        <p><strong>前序：</strong>根 → 左 → 右<br>
+                        <strong>中序：</strong>左 → 根 → 右<br>
+                        前序的<strong>第一个元素</strong>是根，在中序中找到根的位置，左边是左孩子，右边是右孩子。递归构建。</p>
+                    </div>
+                    <div class="def-card">
+                        <h3>🔹 后序 + 中序</h3>
+                        <p><strong>后序：</strong>左 → 右 → 根<br>
+                        <strong>中序：</strong>左 → 根 → 右<br>
+                        后序的<strong>最后一个元素</strong>是根，在中序中找到根的位置，左边是左孩子，右边是右孩子。递归构建。</p>
+                    </div>
+                </div>
+                <div style="margin-top: 18px; background: #e9f2fb; border-radius: 20px; padding: 12px 20px;">
+                    <p style="margin: 0 0 6px 0; font-weight: 600; color: #123753;">🔍 为什么需要中序？</p>
+                    <ul class="steps-list">
+                        <li>前序/后序只能确定根的位置，无法区分左右孩子的边界。</li>
+                        <li>中序序列中根的位置将序列划分为左、右两部分，因此<strong>必须搭配中序</strong>才能唯一恢复。</li>
+                        <li>前序+后序无法唯一确定一棵二叉树（除非是满二叉树）。</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <h2><span>2</span> 选择遍历组合并逐步恢复</h2>
+                    <div class="control-group">
+                        <div class="btn-group" id="orderComboGroup">
+                            <button data-combo="pre-in" class="active">前序 + 中序</button>
+                            <button data-combo="post-in">后序 + 中序</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tip-box">
+                    💡 <strong>使用建议：</strong> 如果您想使用自己的序列测试，请确保两个序列包含的元素完全相同。示例序列中所有节点值唯一，若您的数据有重复值，动画高亮可能不准确，建议使用不重复的值。若元素不一致或无法恢复树，系统会给出警告。
+                </div>
+
+                <div class="form-row">
+                    <label id="firstOrderLabel">前序遍历序列：</label>
+                    <input type="text" id="firstOrderInput" value="1,2,4,5,3,6,7" placeholder="例如: 1,2,4,5,3,6,7">
+                </div>
+                <div class="form-row">
+                    <label>中序遍历序列：</label>
+                    <input type="text" id="inorderInput" value="4,2,5,1,6,3,7" placeholder="例如: 4,2,5,1,6,3,7">
+                </div>
+                <div class="input-area" style="margin-bottom: 16px;">
+                    <button id="recoverBtn">🔨 逐步恢复并演示</button>
+                    <div class="step-controls">
+                        <button class="action-btn" id="prevRecoverBtn">⏮ 上一步</button>
+                        <button class="action-btn" id="nextRecoverBtn">下一步 ⏭</button>
+                    </div>
+                    <button id="resetRecoverBtn" class="btn-secondary action-btn">⟲ 重置</button>
+                    <button id="loadSampleBtn" class="btn-secondary action-btn">📋 载入示例</button>
+                </div>
+
+                <div class="error-msg" id="errorMsg"></div>
+
+                <div class="canvas-wrapper">
+                    <canvas id="recoverCanvas" width="800" height="360"></canvas>
+                </div>
+                <div class="flex-row">
+                    <div class="step-indicator" id="recoverStepText">输入序列，点击「逐步恢复并演示」或使用「下一步」</div>
+                    <span class="badge">画布一开始为空 · 支持前进/回退</span>
+                </div>
+
+                <div class="result-area" id="recoverResultArea">
+                    <div class="result-label">📋 恢复过程</div>
+                    <div class="result-sequence" id="recoverResultSeq"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ==================== 公共工具 ====================
+        class TreeNode {
+            constructor(val, left = null, right = null) {
+                this.val = val;
+                this.left = left;
+                this.right = right;
+            }
+        }
+
+        // ==================== Tab 切换 ====================
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const target = btn.dataset.tab;
+                document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+                document.getElementById(target).classList.add('active');
+            });
+        });
+
+        // ==================== 模块一：遍历演示 ====================
+        function buildTreeFromLevelOrder(arr) {
+            if (!arr || arr.length === 0) return null;
+            const values = arr.map(v => (v === '#' || v === '' || v === null) ? null : v);
+            if (values[0] === null) return null;
+
+            const root = new TreeNode(values[0]);
+            const queue = [root];
+            let i = 1;
+
+            while (queue.length > 0 && i < values.length) {
+                const node = queue.shift();
+                if (i < values.length && values[i] !== null) {
+                    node.left = new TreeNode(values[i]);
+                    queue.push(node.left);
+                }
+                i++;
+                if (i < values.length && values[i] !== null) {
+                    node.right = new TreeNode(values[i]);
+                    queue.push(node.right);
+                }
+                i++;
+            }
+            return root;
+        }
+
+        function getTraversalNodes(root, order) {
+            const nodes = [];
+            function preorder(node) {
+                if (!node) return;
+                nodes.push(node);
+                preorder(node.left);
+                preorder(node.right);
+            }
+            function inorder(node) {
+                if (!node) return;
+                inorder(node.left);
+                nodes.push(node);
+                inorder(node.right);
+            }
+            function postorder(node) {
+                if (!node) return;
+                postorder(node.left);
+                postorder(node.right);
+                nodes.push(node);
+            }
+            if (order === 'pre') preorder(root);
+            else if (order === 'in') inorder(root);
+            else if (order === 'post') postorder(root);
+            return nodes;
+        }
+
+        function computeTreeLayout(root, canvasWidth) {
+            const positions = new Map();
+            if (!root) return { positions };
+
+            function dfs(node, level, leftBound, rightBound) {
+                if (!node) return;
+                const mid = (leftBound + rightBound) / 2;
+                const y = 50 + level * 70;
+                positions.set(node, { x: mid, y: y });
+                dfs(node.left, level + 1, leftBound, mid - 25);
+                dfs(node.right, level + 1, mid + 25, rightBound);
+            }
+            dfs(root, 0, 60, canvasWidth - 60);
+            return { positions };
+        }
+
+        function drawTree(ctx, root, highlightNode = null, highlightColor = '#FFB347') {
+            const canvas = ctx.canvas;
+            const width = canvas.width;
+            const height = canvas.height;
+            ctx.clearRect(0, 0, width, height);
+
+            if (!root) {
+                ctx.font = '18px system-ui, sans-serif';
+                ctx.fillStyle = '#7b98b3';
+                ctx.textAlign = 'center';
+                ctx.fillText('🌱 空树', width / 2, height / 2);
+                return;
+            }
+
+            const { positions } = computeTreeLayout(root, width);
+
+            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = '#b0c8e0';
+            ctx.setLineDash([]);
+
+            function drawEdges(node) {
+                if (!node) return;
+                const pos = positions.get(node);
+                if (node.left) {
+                    const childPos = positions.get(node.left);
+                    if (childPos) {
+                        ctx.beginPath();
+                        ctx.moveTo(pos.x, pos.y);
+                        ctx.lineTo(childPos.x, childPos.y);
+                        ctx.stroke();
+                    }
+                    drawEdges(node.left);
+                }
+                if (node.right) {
+                    const childPos = positions.get(node.right);
+                    if (childPos) {
+                        ctx.beginPath();
+                        ctx.moveTo(pos.x, pos.y);
+                        ctx.lineTo(childPos.x, childPos.y);
+                        ctx.stroke();
+                    }
+                    drawEdges(node.right);
+                }
+            }
+            drawEdges(root);
+
+            function drawNodes(node) {
+                if (!node) return;
+                const pos = positions.get(node);
+                const isHighlighted = (node === highlightNode);
+
+                ctx.beginPath();
+                ctx.arc(pos.x, pos.y, 22, 0, 2 * Math.PI);
+                ctx.fillStyle = isHighlighted ? highlightColor : '#ffffff';
+                ctx.shadowColor = isHighlighted ? '#f0a030' : '#a0b8d0';
+                ctx.shadowBlur = isHighlighted ? 14 : 6;
+                ctx.fill();
+                ctx.shadowBlur = 0;
+
+                ctx.strokeStyle = isHighlighted ? '#C06B00' : '#2e5a7f';
+                ctx.lineWidth = isHighlighted ? 3.5 : 2;
+                ctx.stroke();
+
+                ctx.font = 'bold 16px "SF Mono", "Fira Code", monospace';
+                ctx.fillStyle = '#123753';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(node.val.toString(), pos.x, pos.y);
+
+                drawNodes(node.left);
+                drawNodes(node.right);
+            }
+            drawNodes(root);
+        }
+
+        class TreeAnimator {
+            constructor(canvas, stepTextElement, resultAreaElement, resultSeqElement) {
+                this.canvas = canvas;
+                this.ctx = canvas.getContext('2d');
+                this.stepText = stepTextElement;
+                this.resultArea = resultAreaElement;
+                this.resultSeq = resultSeqElement;
+                this.timer = null;
+                this.currentIndex = 0;
+                this.nodesSequence = [];
+                this.root = null;
+                this.order = 'pre';
+                this.isPlaying = false;
+                this.delay = 750;
+            }
+
+            setTree(root, order, initialMessage = '准备就绪') {
+                this.stop();
+                this.root = root;
+                this.order = order;
+                this.nodesSequence = getTraversalNodes(root, order);
+                this.currentIndex = 0;
+                this.isPlaying = false;
+                this.stepText.innerText = initialMessage;
+                drawTree(this.ctx, this.root, null);
+                this._hideResult();
+            }
+
+            _hideResult() {
+                if (this.resultArea) {
+                    this.resultArea.classList.remove('visible');
+                    if (this.resultSeq) this.resultSeq.textContent = '';
+                }
+            }
+
+            _showResult() {
+                if (!this.resultArea || !this.resultSeq) return;
+                const vals = this.nodesSequence.map(n => n.val).join(' → ');
+                const orderName = this.order === 'pre' ? '前序遍历' : (this.order === 'in' ? '中序遍历' : '后序遍历');
+                this.resultSeq.textContent = `${orderName}：${vals}`;
+                this.resultArea.classList.add('visible');
+            }
+
+            _renderCurrent() {
+                const total = this.nodesSequence.length;
+                if (!this.root) {
+                    drawTree(this.ctx, null);
+                    return;
+                }
+
+                if (total === 0) {
+                    drawTree(this.ctx, this.root, null);
+                    this.stepText.innerText = '遍历序列为空';
+                    return;
+                }
+
+                if (this.currentIndex === 0) {
+                    drawTree(this.ctx, this.root, null);
+                    this.stepText.innerText = `准备就绪，共 ${total} 个节点，点击「下一步」或播放`;
+                    this._hideResult();
+                    return;
+                }
+
+                const lastNode = this.nodesSequence[this.currentIndex - 1];
+                drawTree(this.ctx, this.root, lastNode, '#FFB347');
+
+                const orderName = this.order === 'pre' ? '前序' : (this.order === 'in' ? '中序' : '后序');
+                this.stepText.innerText = `${orderName}遍历 第 ${this.currentIndex} / ${total} 步 : 访问节点 ${lastNode.val}`;
+
+                if (this.currentIndex >= total) {
+                    this.stepText.innerText = `✅ 遍历完成 (共 ${total} 个节点)`;
+                    this._showResult();
+                } else {
+                    this._hideResult();
+                }
+            }
+
+            nextStep() {
+                this.stop();
+                if (!this.root || this.nodesSequence.length === 0) return;
+                if (this.currentIndex < this.nodesSequence.length) {
+                    this.currentIndex++;
+                    this._renderCurrent();
+                }
+            }
+
+            prevStep() {
+                this.stop();
+                if (!this.root || this.nodesSequence.length === 0) return;
+                if (this.currentIndex > 0) {
+                    this.currentIndex--;
+                    this._renderCurrent();
+                }
+            }
+
+            play() {
+                if (this.isPlaying) return;
+                if (!this.root) {
+                    this.stepText.innerText = '没有树，无法播放';
+                    return;
+                }
+                if (this.nodesSequence.length === 0) {
+                    this.stepText.innerText = '遍历序列为空';
+                    return;
+                }
+                if (this.timer) {
+                    clearTimeout(this.timer);
+                    this.timer = null;
+                }
+                if (this.currentIndex >= this.nodesSequence.length) {
+                    this.currentIndex = 0;
+                    this._hideResult();
+                }
+                this.isPlaying = true;
+                this._step();
+            }
+
+            _step() {
+                if (!this.isPlaying) return;
+
+                if (this.currentIndex >= this.nodesSequence.length) {
+                    this.isPlaying = false;
+                    this._renderCurrent();
+                    return;
+                }
+
+                this.currentIndex++;
+                this._renderCurrent();
+
+                if (this.currentIndex >= this.nodesSequence.length) {
+                    this.isPlaying = false;
+                    return;
+                }
+
+                this.timer = setTimeout(() => {
+                    this._step();
+                }, this.delay);
+            }
+
+            stop() {
+                this.isPlaying = false;
+                if (this.timer) {
+                    clearTimeout(this.timer);
+                    this.timer = null;
+                }
+            }
+
+            reset() {
+                this.stop();
+                this.currentIndex = 0;
+                this.isPlaying = false;
+                drawTree(this.ctx, this.root, null);
+                this.stepText.innerText = '已重置，点击播放或「下一步」开始';
+                this._hideResult();
+            }
+        }
+
+        function createExampleTree() {
+            const node4 = new TreeNode(4);
+            const node5 = new TreeNode(5);
+            const node6 = new TreeNode(6);
+            const node7 = new TreeNode(7);
+            const node2 = new TreeNode(2, node4, node5);
+            const node3 = new TreeNode(3, node6, node7);
+            return new TreeNode(1, node2, node3);
+        }
+
+        function getSelectedOrder(groupId) {
+            const group = document.getElementById(groupId);
+            const activeBtn = group.querySelector('button.active');
+            return activeBtn ? activeBtn.dataset.order : 'pre';
+        }
+
+        const exampleCanvas = document.getElementById('exampleCanvas');
+        const exampleStepText = document.getElementById('exampleStepText');
+        const exampleResultArea = document.getElementById('exampleResultArea');
+        const exampleResultSeq = document.getElementById('exampleResultSeq');
+        const exampleAnimator = new TreeAnimator(exampleCanvas, exampleStepText, exampleResultArea, exampleResultSeq);
+        const exampleRoot = createExampleTree();
+        exampleAnimator.setTree(exampleRoot, 'pre', '示例树已加载，点击播放或「下一步」');
+
+        document.getElementById('exampleOrderGroup').addEventListener('click', (e) => {
+            if (e.target.tagName === 'BUTTON') {
+                const group = e.currentTarget;
+                group.querySelectorAll('button').forEach(btn => btn.classList.remove('active'));
+                e.target.classList.add('active');
+                const order = e.target.dataset.order;
+                exampleAnimator.stop();
+                exampleAnimator.setTree(exampleRoot, order, `已切换到${order === 'pre' ? '前序' : order === 'in' ? '中序' : '后序'}，可点击播放或「下一步」`);
+            }
+        });
+
+        document.getElementById('playExampleBtn').addEventListener('click', () => {
+            const order = getSelectedOrder('exampleOrderGroup');
+            if (exampleAnimator.order !== order || exampleAnimator.root !== exampleRoot) {
+                exampleAnimator.setTree(exampleRoot, order, '开始遍历...');
+            }
+            exampleAnimator.play();
+        });
+
+        document.getElementById('prevExampleBtn').addEventListener('click', () => {
+            exampleAnimator.prevStep();
+        });
+
+        document.getElementById('nextExampleBtn').addEventListener('click', () => {
+            exampleAnimator.nextStep();
+        });
+
+        document.getElementById('resetExampleBtn').addEventListener('click', () => {
+            const order = getSelectedOrder('exampleOrderGroup');
+            exampleAnimator.setTree(exampleRoot, order, '已重置，点击播放或「下一步」');
+        });
+
+        const inputCanvas = document.getElementById('inputCanvas');
+        const inputStepText = document.getElementById('inputStepText');
+        const inputResultArea = document.getElementById('inputResultArea');
+        const inputResultSeq = document.getElementById('inputResultSeq');
+        const inputAnimator = new TreeAnimator(inputCanvas, inputStepText, inputResultArea, inputResultSeq);
+        const treeInput = document.getElementById('treeInput');
+        let currentInputRoot = createExampleTree();
+
+        function buildTreeFromInput() {
+            const raw = treeInput.value.trim();
+            if (!raw) {
+                alert('请输入层序序列，例如: 1,2,3,4,5,6,7');
+                return null;
+            }
+            const parts = raw.split(/[,，]/).map(s => s.trim()).filter(s => s !== '');
+            if (parts.length === 0) return null;
+            return buildTreeFromLevelOrder(parts);
+        }
+
+        document.getElementById('buildTreeBtn').addEventListener('click', () => {
+            const root = buildTreeFromInput();
+            if (!root) {
+                inputStepText.innerText = '无法构建树，请检查输入';
+                return;
+            }
+            currentInputRoot = root;
+            const order = getSelectedOrder('inputOrderGroup');
+            inputAnimator.stop();
+            inputAnimator.setTree(root, order, '树已构建，点击播放或「下一步」');
+            setTimeout(() => {
+                inputAnimator.play();
+            }, 100);
+        });
+
+        document.getElementById('prevInputBtn').addEventListener('click', () => {
+            inputAnimator.prevStep();
+        });
+
+        document.getElementById('nextInputBtn').addEventListener('click', () => {
+            inputAnimator.nextStep();
+        });
+
+        document.getElementById('resetInputBtn').addEventListener('click', () => {
+            inputAnimator.stop();
+            if (currentInputRoot) {
+                const order = getSelectedOrder('inputOrderGroup');
+                inputAnimator.setTree(currentInputRoot, order, '已重置，点击播放或「下一步」');
+            } else {
+                inputStepText.innerText = '请先构建一棵树';
+            }
+        });
+
+        document.getElementById('inputOrderGroup').addEventListener('click', (e) => {
+            if (e.target.tagName === 'BUTTON') {
+                const group = e.currentTarget;
+                group.querySelectorAll('button').forEach(btn => btn.classList.remove('active'));
+                e.target.classList.add('active');
+                const order = e.target.dataset.order;
+                if (currentInputRoot) {
+                    inputAnimator.stop();
+                    inputAnimator.setTree(currentInputRoot, order, `切换到${order === 'pre' ? '前序' : order === 'in' ? '中序' : '后序'}，可点击播放或「下一步」`);
+                }
+            }
+        });
+
+        inputAnimator.setTree(currentInputRoot, 'pre', '默认示例树，可输入新序列并构建');
+
+        // ==================== 模块二：恢复树 ====================
+        function buildFromPreIn(preorder, inorder) {
+            const steps = [];
+            const inMap = new Map();
+            for (let i = 0; i < inorder.length; i++) inMap.set(inorder[i], i);
+
+            function helper(preStart, preEnd, inStart, inEnd, depth, parentInfo) {
+                if (preStart > preEnd || inStart > inEnd) return null;
+
+                const rootVal = preorder[preStart];
+                const root = new TreeNode(rootVal);
+                const inRootIdx = inMap.get(rootVal);
+                const leftCount = inRootIdx - inStart;
+                const rightCount = inEnd - inRootIdx;
+                const inRangeStr = `[${inStart},${inEnd}]`;
+                const inSubSeq = inorder.slice(inStart, inEnd + 1).join(',');
+
+                steps.push({
+                    depth,
+                    val: rootVal,
+                    node: root,
+                    parentInfo,
+                    inRootIdx,
+                    leftCount,
+                    rightCount,
+                    inRangeStr,
+                    inSubSeq,
+                    message: `在前序取节点 ${rootVal}；当前中序区间 ${inRangeStr} (${inSubSeq})，该节点在中序位置 ${inRootIdx}，左孩子数量 = ${leftCount}，右孩子数量 = ${rightCount}`
+                });
+
+                root.left = helper(preStart + 1, preStart + leftCount, inStart, inRootIdx - 1, depth + 1, { parent: root, side: 'left' });
+                root.right = helper(preStart + leftCount + 1, preEnd, inRootIdx + 1, inEnd, depth + 1, { parent: root, side: 'right' });
+                return root;
+            }
+
+            const root = helper(0, preorder.length - 1, 0, inorder.length - 1, 0, null);
+            return { root, steps };
+        }
+
+        function buildFromPostIn(postorder, inorder) {
+            const steps = [];
+            const inMap = new Map();
+            for (let i = 0; i < inorder.length; i++) inMap.set(inorder[i], i);
+
+            function helper(postStart, postEnd, inStart, inEnd, depth, parentInfo) {
+                if (postStart > postEnd || inStart > inEnd) return null;
+
+                const rootVal = postorder[postEnd];
+                const root = new TreeNode(rootVal);
+                const inRootIdx = inMap.get(rootVal);
+                const leftCount = inRootIdx - inStart;
+                const rightCount = inEnd - inRootIdx;
+                const inRangeStr = `[${inStart},${inEnd}]`;
+                const inSubSeq = inorder.slice(inStart, inEnd + 1).join(',');
+
+                steps.push({
+                    depth,
+                    val: rootVal,
+                    node: root,
+                    parentInfo,
+                    inRootIdx,
+                    leftCount,
+                    rightCount,
+                    inRangeStr,
+                    inSubSeq,
+                    message: `在后序取节点 ${rootVal}；当前中序区间 ${inRangeStr} (${inSubSeq})，该节点在中序位置 ${inRootIdx}，左孩子数量 = ${leftCount}，右孩子数量 = ${rightCount}`
+                });
+
+                root.left = helper(postStart, postStart + leftCount - 1, inStart, inRootIdx - 1, depth + 1, { parent: root, side: 'left' });
+                root.right = helper(postStart + leftCount, postEnd - 1, inRootIdx + 1, inEnd, depth + 1, { parent: root, side: 'right' });
+                return root;
+            }
+
+            const root = helper(0, postorder.length - 1, 0, inorder.length - 1, 0, null);
+            return { root, steps };
+        }
+
+        function computeRecoverLayout(fullRoot, canvasWidth) {
+            const positions = new Map();
+            if (!fullRoot) return positions;
+
+            function dfs(node, level, leftBound, rightBound) {
+                if (!node) return;
+                const mid = (leftBound + rightBound) / 2;
+                const y = 50 + level * 70;
+                positions.set(node, { x: mid, y: y });
+                dfs(node.left, level + 1, leftBound, mid - 25);
+                dfs(node.right, level + 1, mid + 25, rightBound);
+            }
+
+            dfs(fullRoot, 0, 60, canvasWidth - 60);
+            return positions;
+        }
+
+        function drawPartialTree(ctx, visibleNodes, fullPositions, highlightNode = null) {
+            const canvas = ctx.canvas;
+            const width = canvas.width;
+            const height = canvas.height;
+            ctx.clearRect(0, 0, width, height);
+
+            if (!visibleNodes || visibleNodes.size === 0) {
+                ctx.font = '18px system-ui, sans-serif';
+                ctx.fillStyle = '#7b98b3';
+                ctx.textAlign = 'center';
+                ctx.fillText('🌱 等待恢复...', width / 2, height / 2);
+                return;
+            }
+
+            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = '#b0c8e0';
+            ctx.setLineDash([]);
+
+            visibleNodes.forEach(node => {
+                const pos = fullPositions.get(node);
+                if (!pos) return;
+
+                if (node.left && visibleNodes.has(node.left)) {
+                    const childPos = fullPositions.get(node.left);
+                    ctx.beginPath();
+                    ctx.moveTo(pos.x, pos.y);
+                    ctx.lineTo(childPos.x, childPos.y);
+                    ctx.stroke();
+                }
+                if (node.right && visibleNodes.has(node.right)) {
+                    const childPos = fullPositions.get(node.right);
+                    ctx.beginPath();
+                    ctx.moveTo(pos.x, pos.y);
+                    ctx.lineTo(childPos.x, childPos.y);
+                    ctx.stroke();
+                }
+            });
+
+            visibleNodes.forEach(node => {
+                const pos = fullPositions.get(node);
+                if (!pos) return;
+                const isHighlighted = (node === highlightNode);
+
+                ctx.beginPath();
+                ctx.arc(pos.x, pos.y, 22, 0, 2 * Math.PI);
+                ctx.fillStyle = isHighlighted ? '#FFB347' : '#ffffff';
+                ctx.shadowColor = isHighlighted ? '#f0a030' : '#a0b8d0';
+                ctx.shadowBlur = isHighlighted ? 14 : 6;
+                ctx.fill();
+                ctx.shadowBlur = 0;
+
+                ctx.strokeStyle = isHighlighted ? '#C06B00' : '#2e5a7f';
+                ctx.lineWidth = isHighlighted ? 3.5 : 2;
+                ctx.stroke();
+
+                ctx.font = 'bold 16px "SF Mono", "Fira Code", monospace';
+                ctx.fillStyle = '#123753';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(node.val.toString(), pos.x, pos.y);
+            });
+        }
+
+        let fullRoot = null;
+        let currentSteps = [];
+        let fullPositions = new Map();
+        let visibleNodes = new Set();
+        let currentStepIndex = 0;
+        let isPlayingRecover = false;
+        let playTimerRecover = null;
+        let currentCombo = 'pre-in';
+        const RECOVER_DELAY = 1000;
+
+        const recoverCanvas = document.getElementById('recoverCanvas');
+        const recoverCtx = recoverCanvas.getContext('2d');
+        const recoverStepText = document.getElementById('recoverStepText');
+        const recoverResultArea = document.getElementById('recoverResultArea');
+        const recoverResultSeq = document.getElementById('recoverResultSeq');
+        const errorMsg = document.getElementById('errorMsg');
+        const firstOrderLabel = document.getElementById('firstOrderLabel');
+        const firstOrderInput = document.getElementById('firstOrderInput');
+        const inorderInput = document.getElementById('inorderInput');
+
+        function parseSequence(str) {
+            if (!str || !str.trim()) return null;
+            const parts = str.split(/[,，\s]+/).map(s => s.trim()).filter(s => s !== '');
+            if (parts.length === 0) return null;
+            return parts;
+        }
+
+        function validateSequences(firstOrder, inorder) {
+            if (!firstOrder || !inorder) return '请输入完整的遍历序列';
+            if (firstOrder.length !== inorder.length) {
+                return `无法恢复树：序列长度不一致（第一个序列 ${firstOrder.length} 个元素，中序 ${inorder.length} 个元素）`;
+            }
+            const sortedFirst = [...firstOrder].sort().join(',');
+            const sortedIn = [...inorder].sort().join(',');
+            if (sortedFirst !== sortedIn) {
+                return '无法恢复树：两个序列的元素不一致，请确保它们包含完全相同的节点值。';
+            }
+            const seen = new Set();
+            for (const v of firstOrder) {
+                if (seen.has(v)) {
+                    return '警告：序列中存在重复元素，无法保证唯一恢复二叉树，且动画高亮可能不准确。建议使用不重复的值。';
+                }
+                seen.add(v);
+            }
+            return null;
+        }
+
+        function stopRecoverPlayback() {
+            isPlayingRecover = false;
+            if (playTimerRecover) {
+                clearTimeout(playTimerRecover);
+                playTimerRecover = null;
+            }
+        }
+
+        function resetRecoverAll() {
+            stopRecoverPlayback();
+            fullRoot = null;
+            currentSteps = [];
+            fullPositions = new Map();
+            visibleNodes = new Set();
+            currentStepIndex = 0;
+            drawPartialTree(recoverCtx, visibleNodes, fullPositions, null);
+            recoverStepText.innerText = '输入序列，点击「逐步恢复并演示」或使用「下一步」';
+            recoverResultArea.classList.remove('visible');
+            recoverResultSeq.innerHTML = '';
+            errorMsg.classList.remove('visible');
+            errorMsg.innerText = '';
+        }
+
+        function showRecoverError(msg) {
+            errorMsg.innerText = msg;
+            errorMsg.classList.add('visible');
+        }
+
+        function hideRecoverError() {
+            errorMsg.classList.remove('visible');
+        }
+
+        function renderRecoverState() {
+            visibleNodes = new Set();
+            for (let i = 0; i < currentStepIndex; i++) {
+                visibleNodes.add(currentSteps[i].node);
+            }
+
+            if (currentStepIndex === 0) {
+                drawPartialTree(recoverCtx, visibleNodes, fullPositions, null);
+                recoverStepText.innerText = `准备恢复，共 ${currentSteps.length} 步，点击「下一步」或播放`;
+                recoverResultArea.classList.remove('visible');
+                return;
+            }
+
+            const lastStep = currentSteps[currentStepIndex - 1];
+            drawPartialTree(recoverCtx, visibleNodes, fullPositions, lastStep.node);
+
+            if (currentStepIndex >= currentSteps.length) {
+                drawPartialTree(recoverCtx, visibleNodes, fullPositions, null);
+                recoverStepText.innerText = `✅ 恢复完成！共构建 ${currentSteps.length} 个节点`;
+
+                const orderName = currentCombo === 'pre-in' ? '前序+中序' : '后序+中序';
+                recoverResultSeq.innerHTML = '';
+
+                const titleLine = document.createElement('div');
+                titleLine.className = 'step-line';
+                titleLine.style.fontWeight = '600';
+                titleLine.style.marginBottom = '8px';
+                titleLine.innerText = `🧩 恢复过程 (${orderName})：`;
+                recoverResultSeq.appendChild(titleLine);
+
+                currentSteps.forEach((step, idx) => {
+                    const line = document.createElement('div');
+                    line.className = 'step-line';
+                    line.innerText = `${idx + 1}. 深度${step.depth} | ${step.message}`;
+                    recoverResultSeq.appendChild(line);
+                });
+                recoverResultArea.classList.add('visible');
+            } else {
+                recoverStepText.innerText = `第 ${currentStepIndex}/${currentSteps.length} 步: ${lastStep.message}`;
+                recoverResultArea.classList.remove('visible');
+            }
+        }
+
+        function startRecover() {
+            stopRecoverPlayback();
+            hideRecoverError();
+
+            const firstSeq = parseSequence(firstOrderInput.value);
+            const inSeq = parseSequence(inorderInput.value);
+
+            const validationError = validateSequences(firstSeq, inSeq);
+            if (validationError) {
+                showRecoverError(validationError);
+                return;
+            }
+
+            let result;
+            try {
+                if (currentCombo === 'pre-in') result = buildFromPreIn(firstSeq, inSeq);
+                else result = buildFromPostIn(firstSeq, inSeq);
+            } catch (e) {
+                showRecoverError('无法恢复树：序列不合法，请检查输入。');
+                return;
+            }
+
+            if (!result || !result.root) {
+                showRecoverError('无法恢复树：无法根据当前序列构建二叉树。');
+                return;
+            }
+
+            fullRoot = result.root;
+            currentSteps = result.steps;
+            fullPositions = computeRecoverLayout(fullRoot, recoverCanvas.width);
+            visibleNodes = new Set();
+            currentStepIndex = 0;
+
+            renderRecoverState();
+            recoverResultArea.classList.remove('visible');
+            recoverResultSeq.innerHTML = '';
+            recoverStepText.innerText = `准备恢复，共 ${currentSteps.length} 步...`;
+
+            isPlayingRecover = true;
+            playTimerRecover = setTimeout(() => {
+                playRecoverStep();
+            }, 400);
+        }
+
+        function playRecoverStep() {
+            if (!isPlayingRecover) return;
+
+            if (currentStepIndex >= currentSteps.length) {
+                isPlayingRecover = false;
+                renderRecoverState();
+                return;
+            }
+
+            currentStepIndex++;
+            renderRecoverState();
+
+            if (currentStepIndex >= currentSteps.length) {
+                isPlayingRecover = false;
+                return;
+            }
+
+            playTimerRecover = setTimeout(() => {
+                playRecoverStep();
+            }, RECOVER_DELAY);
+        }
+
+        function nextRecoverStep() {
+            stopRecoverPlayback();
+            if (!currentSteps || currentSteps.length === 0) return;
+            if (currentStepIndex < currentSteps.length) {
+                currentStepIndex++;
+                renderRecoverState();
+            }
+        }
+
+        function prevRecoverStep() {
+            stopRecoverPlayback();
+            if (!currentSteps || currentSteps.length === 0) return;
+            if (currentStepIndex > 0) {
+                currentStepIndex--;
+                renderRecoverState();
+            }
+        }
+
+        document.getElementById('orderComboGroup').addEventListener('click', (e) => {
+            if (e.target.tagName === 'BUTTON') {
+                const group = e.currentTarget;
+                group.querySelectorAll('button').forEach(btn => btn.classList.remove('active'));
+                e.target.classList.add('active');
+
+                currentCombo = e.target.dataset.combo;
+                firstOrderLabel.innerText = currentCombo === 'pre-in' ? '前序遍历序列：' : '后序遍历序列：';
+
+                resetRecoverAll();
+                recoverStepText.innerText = `已切换到 ${currentCombo === 'pre-in' ? '前序+中序' : '后序+中序'}，请输入序列`;
+            }
+        });
+
+        document.getElementById('recoverBtn').addEventListener('click', startRecover);
+
+        document.getElementById('prevRecoverBtn').addEventListener('click', () => {
+            prevRecoverStep();
+        });
+
+        document.getElementById('nextRecoverBtn').addEventListener('click', () => {
+            nextRecoverStep();
+        });
+
+        document.getElementById('resetRecoverBtn').addEventListener('click', () => {
+            resetRecoverAll();
+            recoverStepText.innerText = '已重置，请输入序列';
+        });
+
+        document.getElementById('loadSampleBtn').addEventListener('click', () => {
+            if (currentCombo === 'pre-in') {
+                firstOrderInput.value = '1,2,4,5,3,6,7';
+            } else {
+                firstOrderInput.value = '4,5,2,6,7,3,1';
+            }
+            inorderInput.value = '4,2,5,1,6,3,7';
+            recoverStepText.innerText = '已载入示例序列，点击「逐步恢复并演示」';
+            hideRecoverError();
+        });
+
+        drawPartialTree(recoverCtx, visibleNodes, fullPositions, null);
+    })();
+</script>
+</body>
+</html>
